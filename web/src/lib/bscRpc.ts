@@ -92,6 +92,66 @@ export async function fetchBscTelemetry(networkId: BscNetworkId): Promise<BscTel
   }
 }
 
+export const VERIFIED_TESTNET_VAULT_ADDRESS = '0xDD091622f25bB19226a81A077747fde7Fe4Fd82e'
+export const VERIFIED_TESTNET_ACTIVE_COMMITMENT =
+  '0x379bee1db9acc4e9d677643db614e219e089fc205d016da1c613f49341056600'
+
+export const VERIFIED_TESTNET_PROOFS = [
+  {
+    label: 'Deploy StealthRouteVault.sol',
+    txHash: '0xd099a8762a88e5ec6eac6cb172daf463c492b633ee929470f988aac514de1fa4'
+  },
+  {
+    label: 'registerStealthMetaAddress',
+    txHash: '0xc491c3503f624af7ba16d207977193a0ec7def728d825d9907cd332ecf3009ee'
+  },
+  {
+    label: 'depositShielded (0.0002 tBNB)',
+    txHash: '0xe549f85617f8a13ffc9da1fb909f3dc65e01a1f7196d2558b6ff7cd112150c47'
+  },
+  {
+    label: 'claimToStealth (0.0002 tBNB)',
+    txHash: '0xf9c86dcfe0451ac673b419e0f8d6582449413d8fb845f45c3400ca66863c2de42'
+  },
+  {
+    label: 'depositShielded (0.0001 tBNB Active)',
+    txHash: '0xb0c4a086d433c98167a5eab74f43b2151ea0c198ef9ea1142d5ff74314021bfe'
+  }
+] as const
+
+export async function fetchVaultOnChainStatus(
+  networkId: BscNetworkId,
+  vaultAddress: string
+): Promise<{ readonly balanceEth: number; readonly hasBytecode: boolean } | null> {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(vaultAddress) || /^0x0{40}$/i.test(vaultAddress)) {
+    return null
+  }
+  const cfg = BSC_NETWORKS[networkId]
+  try {
+    const [balResp, codeResp] = await Promise.all([
+      fetch(cfg.rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [vaultAddress, 'latest'] }),
+        signal: AbortSignal.timeout(6000)
+      }),
+      fetch(cfg.rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'eth_getCode', params: [vaultAddress, 'latest'] }),
+        signal: AbortSignal.timeout(6000)
+      })
+    ])
+    const balJson = (await balResp.json()) as { result?: string }
+    const codeJson = (await codeResp.json()) as { result?: string }
+    const balanceEth = balJson.result ? Number(BigInt(balJson.result)) / 1e18 : 0
+    const hasBytecode = typeof codeJson.result === 'string' && codeJson.result.length > 2
+    return { balanceEth, hasBytecode }
+  } catch {
+    return null
+  }
+}
+
 export function functionSelector(signature: string): string {
   const hash = keccak_256(new TextEncoder().encode(signature))
   let out = '0x'

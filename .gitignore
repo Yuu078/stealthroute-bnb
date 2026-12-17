@@ -4,5 +4,7 @@ dist
 out
 cache
 broadcast
+*.deployer.json
+.env*
 *.tsbuildinfo
 .DS_Store

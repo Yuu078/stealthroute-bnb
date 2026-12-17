@@ -26,6 +26,17 @@ flowchart LR
   - `claimToStealth(...)` enforces Checks-Effects-Interactions, `nonReentrant` locking, relayer fee caps, and single-use nullifier state before settling to the unlinked stealth recipient.
 - **Verified with `forge test -vv`:** 7 tests passing (unit, revert, reentrancy attacker simulation, cross-chain replay revert, atomic batch mismatch revert, and 256-run fuzz testing).
 
+### Verified BSC Testnet (Chain ID 97) Deployment & Full-Lifecycle Transactions
+
+| Step | Contract / Tx Hash | BscScan Testnet Proof |
+| :--- | :--- | :--- |
+| **Contract Address** | `0xDD091622f25bB19226a81A077747fde7Fe4Fd82e` | https://testnet.bscscan.com/address/0xDD091622f25bB19226a81A077747fde7Fe4Fd82e |
+| **Deploy (`StealthRouteVault.sol`)** | `0xd099a8762a88e5ec6eac6cb172daf463c492b633ee929470f988aac514de1fa4` | https://testnet.bscscan.com/tx/0xd099a8762a88e5ec6eac6cb172daf463c492b633ee929470f988aac514de1fa4 |
+| **Tx #1 (`registerStealthMetaAddress`)** | `0xc491c3503f624af7ba16d207977193a0ec7def728d825d9907cd332ecf3009ee` | https://testnet.bscscan.com/tx/0xc491c3503f624af7ba16d207977193a0ec7def728d825d9907cd332ecf3009ee |
+| **Tx #2 (`depositShielded`, `0.0002 tBNB`)** | `0xe549f85617f8a13ffc9da1fb909f3dc65e01a1f7196d2558b6ff7cd112150c47` | https://testnet.bscscan.com/tx/0xe549f85617f8a13ffc9da1fb909f3dc65e01a1f7196d2558b6ff7cd112150c47 |
+| **Tx #3 (`claimToStealth`, `0.0002 tBNB`)** | `0xf9c86dcfe0451ac673b419e0f8d6582449413d8fb845f45c3400ca66863c2de42` | https://testnet.bscscan.com/tx/0xf9c86dcfe0451ac673b419e0f8d6582449413d8fb845f45c3400ca66863c2de42 |
+| **Tx #4 (`depositShielded`, `0.0001 tBNB` Active TVL)** | `0xb0c4a086d433c98167a5eab74f43b2151ea0c198ef9ea1142d5ff74314021bfe` | https://testnet.bscscan.com/tx/0xb0c4a086d433c98167a5eab74f43b2151ea0c198ef9ea1142d5ff74314021bfe |
+
 ### 2. Web Workbench (`web/`)
 - **Client-Side EIP-5564 Secp256k1 Cryptography (`web/src/lib/stealthCrypto.ts`):** Uses `@noble/curves` and `@noble/hashes` for browser key generation, ECDH stealth address derivation, O(1) view-tag verification & receiver key recovery, vault commitment computation matching Solidity `abi.encodePacked`, and downloadable Shielded Note JSON backups.
 - **Live NEAR Intents 1Click Client (`web/src/lib/nearIntentsApi.ts`):** Queries `https://1click.chaindefuser.com/v0/tokens` and `POST /v0/quote` for live `ZEC (nep141:zec.omft.near) ↔ BSC (BNB, USDT, USDC)` pricing and `depositAddress` allocation, with verified baseline snapshot fallback (`web/src/data/verifiedSnapshot.ts`).
